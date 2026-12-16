@@ -11,8 +11,8 @@ return [
         'hata_ayrintisi' => false,
     ],
 
-    // json (Aşama 2) ya da mysql (Aşama 3)
-    'depolama' => 'json',
+    // json (Aşama 2) ya da mysql (Aşama 3). Teslim sürümünde veriler MySQL/MariaDB'de tutulur.
+    'depolama' => 'mysql',
 
     'json' => [
         'klasor' => __DIR__ . '/../storage/veri',
@@ -27,5 +27,5 @@ return [
     ],
 
     // ['gece' => 25, 'gece_secim' => 15, 'gunduz' => 75, 'oylama' => 30]
-    'sureler' => ['min_oyuncu' => 3],
+    'sureler' => [],
 ];

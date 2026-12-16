@@ -129,3 +129,33 @@ Son deney NFR-6'yı kanıtlar: `UPDATE games SET version = version + 1 WHERE id 
 - Elle testler tek tarayıcıda (Chromium tabanlı) yapıldı.
 - Paralel eşzamanlılık deneyi yalnızca MariaDB için yapıldı; JSON depolamada eşzamanlılık dosya kilidine dayanır ve yalnızca sıralı testle doğrulandı.
 - Planda "5 oy isteği" yazan T-22 senaryosu, ikinci oyun reddi (aynı kural) ile doğrulanıyor.
+
+
+## 8. Teslim öncesi doğrulama (2026-12-15, Windows 11, PHP 8.3.28, MariaDB 11.4.9)
+
+| Deney | Sonuç |
+| --- | --- |
+| `composer test` (SQLite ve JSON) | 193 test, 714 doğrulama, hepsi geçti; 1 test atlandı (`JsonTableTest`, inode denetimi Windows'ta güvenilmez olduğu için bilerek atlanır) |
+| `composer test:mysql` (gerçek MariaDB 11.4.9, port 3307) | 193 test, 714 doğrulama, hepsi geçti, 1 atlandı (aynı test). Bölüm 1'deki "158 test" eski ölçümdür, bu ölçüm onu yeniler |
+| `php bin/veritabani-kur.php --sifirla` | schema + seed hatasız: 10 kullanıcı, 4 oyun, 24 oyuncu, 19 faz, 21 eylem, 31 oy, 64 günlük |
+| 5 kullanıcıyla uçtan uca oyun (HTTP, MariaDB): oda aç, 4 kişi katıl, başlat, gece eylemleri, gündüz, oylama | Fazlar sırayla ilerledi; 5 oy verilince oylama süre dolmadan bitti ve oyun "Köylüler kazandı" ile bitti; roller yalnızca sahibine görünüyordu |
+| Eşzamanlılık: `php bin/yaris-deneyi.php 6 3 10` (10 ayrı PHP süreci, 3 tur) | Her turda **1 süreç fazı ilerletti, 9 etkisiz kaldı**; yeni faz 1, sürüm artışı 1; 3/3 tur başarılı |
+| Güvenlik denemeleri | `docs/guvenlik.md` bölüm 4 |
+
+Ekran görüntüleri `docs/img/` altındadır (01-karsilama … 16-oylama): karşılama, giriş, kurallar, ana sayfa, oda listesi, lobi, biten oyun raporu, oyun geçmişi, profil, yönetici paneli (özet, kullanıcılar, oyunlar), 5 oyunculu lobi, gece (kâhin), gündüz ve sohbet, oylama.
+
+### 8.1 Bu doğrulamada bulunan hatalar ve düzeltmeler
+
+| Bulgu | Düzeltme |
+| --- | --- |
+| `config/config.php` içinde `'sureler' => ['min_oyuncu' => 3]` kalmıştı; oyun SRS'in (5-12 oyuncu) aksine 3 oyuncuyla başlıyordu (durum JSON'unda `min_players: 3`). | Varsayılana (5) döndürüldü; doğrulandı (`min_players: 5`). |
+| Varsayılan depolama `json` idi; Aşama 3 teslimi MySQL gerektirir. | Varsayılan `mysql` yapıldı (JSON için `config.local.php` içinde `'depolama' => 'json'`). |
+
+### 8.2 Çapraz test ve bilinen eksikler
+
+- **Çapraz test (başka ekibin bizim projeyi denemesi) yapılmadı;** bu belgede çapraz testte bulunmuş hata yoktur. Yukarıdaki bulgular ekip içi doğrulamadan gelir. Çapraz test yapılırsa bulgular 8.1 tablosuna eklenmelidir.
+- Birden fazla gerçek kişiyle aynı anda elle oyun denenmedi; 5 oyunculu deney betikle (5 ayrı oturum) yapıldı.
+- Tuzakçılı (8+ oyuncu) canlı HTTP deneyi yapılmadı; otomatik testlerde var.
+- Eşzamanlılık deneyi yalnızca MariaDB'de (10 süreç); JSON depolamada yalnızca dosya kilidi vardır.
+- Giriş denemesi sınırı, HTTPS ve yük testi yoktur (`docs/guvenlik.md` bölüm 3).
+- Yukarıdaki test sonuçları PHP geliştirme sunucusu (`php -S`) ile alındı; Apache ile ayrıca denenmedi.

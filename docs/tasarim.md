@@ -317,6 +317,8 @@ sequenceDiagram
 
 ## 4. ER diyagramı
 
+> **Güncel şema:** Aşağıdaki diyagram ilk tasarımdır. Koddaki ve `database/schema.sql` içindeki güncel ER diyagramı [uygulama-notlari.md](uygulama-notlari.md) bölüm 2'dedir (`users.name`, `users.account_role`, `games.version`, `games.rematch_code`, `actions.action_type` ve `messages` tablosu eklendi).
+
 ```mermaid
 erDiagram
     USERS ||--o{ GAMES : "kurar"
