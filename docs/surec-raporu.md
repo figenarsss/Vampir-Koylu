@@ -90,3 +90,8 @@ MySQL katmanı depoda hazırdır: `src/Repositories/Pdo/` altında `PdoUserRepos
 **Değişen sınıflar:** `Json\*` yerine `Pdo\*` (yukarıdaki liste) ve `JsonRepositoryFactory` yerine `PdoRepositoryFactory`.
 **Riskler:** (1) iki uygulamanın aynı davranmaması (e-posta büyük/küçük harf farkı bu yüzden bulundu); (2) tarih/saat biçimleri (`Support\DbDate`); (3) eşzamanlılık: JSON'da tek dosya kilidi, MySQL'de koşullu `UPDATE` ve transaction; (4) 3NF ve kısıtların (CHECK, dış anahtar) JSON'da bulunmaması.
 **Mimarinin desteği:** aynı 193 test iki depolamada çalıştığı ve MySQL şeması gerçek MariaDB'ye karşı doğrulandığı için geçişin davranışı değiştirmediği ölçülebilir (`test-raporu.md`, bölüm 5).
+
+
+## Aşama 3 teslim notu (2026-12-15)
+
+JSON'dan veritabanına geçişin son adımları: varsayılan depolama MySQL yapıldı; `bin/veritabani-kur.php` ile şema+seed tek komutla yükleniyor; `bin/yaris-deneyi.php` ile eşzamanlılık deneyi tekrarlanabilir hâle getirildi; `docs/guvenlik.md` eklendi; ekran görüntüleri `docs/img/` altına konuldu. Yeni gerçek ölçümler `docs/test-raporu.md` bölüm 8'dedir. Önemli sorun: yapılandırmada unutulmuş `min_oyuncu => 3` ayarı (SRS'e aykırı) fark edilip düzeltildi. Üyelerin katkı tablosu yukarıdaki bölümde kalmıştır; bu adımlar yapay zekâ yardımıyla yapılmıştır (`docs/ai-gunlugu.md` #10).

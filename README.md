@@ -4,7 +4,7 @@
 
 - Gereksinimler ve kurallar: [docs/srs.md](docs/srs.md)
 - Mimari, veritabanı ve tasarım kararları: [docs/tasarim.md](docs/tasarim.md); kodda nasıl uygulandığı ve tasarımdan farkları: [docs/uygulama-notlari.md](docs/uygulama-notlari.md)
-- Test raporu: [docs/test-raporu.md](docs/test-raporu.md)
+- Test raporu: [docs/test-raporu.md](docs/test-raporu.md) · Güvenlik kontrol listesi: [docs/guvenlik.md](docs/guvenlik.md) · Ekran görüntüleri: [docs/img/](docs/img)
 - Gereksinim–test eşleşmesi: [docs/izlenebilirlik.md](docs/izlenebilirlik.md)
 - Oyunun nasıl oynandığı (oyuncu ve yönetici rehberi): [docs/kullanici-rehberi.md](docs/kullanici-rehberi.md)
 - Süreç raporu: [docs/surec-raporu.md](docs/surec-raporu.md)
@@ -37,7 +37,7 @@ composer install
 
 ### 2. Depolamayı seçin
 
-Varsayılan depolama JSON'dır; ek ayar gerekmez. Veriler `storage/veri/` altında her tablo için `<ad>.json` (ve kilit dosyası `<ad>.json.lock`) olarak tutulur; yazma işlemi önce geçici dosyaya yapılıp `rename` ile asıl dosyanın yerine geçirilir. Başlangıç verisi betiği `bin/ornek-veri.php` dosyasıdır (`bin/seed.php` yerine bu ad kullanılır). Örnek veriyi yükleyin:
+Teslim sürümünde varsayılan depolama **MySQL**'dir (`config/config.php`); JSON'a geçmek için `config/config.local.php` içine `'depolama' => 'json'` yazın, veritabanı gerekmez. Veriler `storage/veri/` altında her tablo için `<ad>.json` (ve kilit dosyası `<ad>.json.lock`) olarak tutulur; yazma işlemi önce geçici dosyaya yapılıp `rename` ile asıl dosyanın yerine geçirilir. Başlangıç verisi betiği `bin/ornek-veri.php` dosyasıdır (`bin/seed.php` yerine bu ad kullanılır). Örnek veriyi yükleyin:
 
 ```bash
 php bin/ornek-veri.php
@@ -63,6 +63,17 @@ Tarayıcıda <http://localhost:8000> adresini açın.
 Örnek veride 3 biten oyun (biri tuzakçılı) ve lobide bekleyen 1 oda vardır. Canlı bir oyun denemek için en az 5 oyuncu gerekir: her oyuncu için ayrı bir tarayıcı (ya da gizli pencere) açıp farklı hesapla giriş yapın.
 
 ## MySQL ile çalıştırma
+
+**Hızlı yol (önerilen):** MySQL/MariaDB çalışırken şema ve örnek veriyi tek komutla yükleyin (sıra: `database/schema.sql`, sonra `database/seed.sql`):
+
+```bash
+php bin/veritabani-kur.php            # ilk kurulum
+php bin/veritabani-kur.php --sifirla  # silmeden önce onay ister; onaysız için --evet ekleyin
+```
+
+Bağlantı ortam değişkenleriyle verilir: `DB_HOST` (127.0.0.1), `DB_PORT` (3306), `DB_USER` (root), `DB_PASSWORD` (boş). Sonra 3. adımdaki gibi `config/config.local.php` oluşturun. Elle kurulum için aşağıdaki adımları izleyin.
+
+**Veritabanı dosyaları ve sırası:** `database/schema.sql` (tablolar, dış anahtarlar, CHECK kısıtları) → `database/seed.sql` (örnek veri). `database/migrasyon-sohbet-ve-lobi.sql` yalnızca eski bir şemayı yükseltmek içindir; sıfırdan kurulumda gerekmez. ER diyagramı: [docs/tasarim.md](docs/tasarim.md) bölüm 4 ve güncel hâli [docs/uygulama-notlari.md](docs/uygulama-notlari.md) bölüm 2.
 
 1. Veritabanını ve tabloları oluşturun (`vampir_koylu` adlı veritabanını da oluşturur):
 
@@ -145,3 +156,11 @@ Bağlantı ortam değişkenleriyle verilir: `TEST_MYSQL_HOST` (varsayılan 127.0
 | Melek Efe | Kullanıcı hikâyeleri |
 | Zeynep Tunç | İşlevsel gereksinimler |
 | Zeynep Çakmak | İşlevsel olmayan gereksinimler, use-case, yapay zekâ günlüğü |
+
+## Eşzamanlılık deneyi
+
+```bash
+php bin/yaris-deneyi.php <oyun_id> 3 10   # 10 ayrı süreç, 3 tur; beklenen: her turda 1 süreç ilerletir
+```
+
+Sonuçlar [docs/test-raporu.md](docs/test-raporu.md) bölüm 8'dedir.

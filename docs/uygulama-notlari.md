@@ -92,6 +92,7 @@ Tasarım belgesindeki ER diyagramından farklar (ayrıntılı liste bölüm 8'de
 - `actions` tablosuna `action_type` sütunu eklendi (öldür / koru / sorgula).
 - Takım değerleri kodda `villagers` / `vampires`'tır (tasarımda `villager` / `vampire`).
 - `roles` tablosunda tuzakçı (5. rol) vardır; `games.trapper_count` kurucunun seçtiği tuzakçı sayısını, `actions.is_cancelled` tuzağa takılan eylemi tutar.
+- `games.rematch_code` ve `messages` tablosu sohbet ve yeni lobi özellikleri için eklendi.
 - `games.vampire_count` 0 ise kurucu seçmemiştir; oyuncu sayısına göre varsayılan kullanılır.
 
 ## 3. Veritabanı
@@ -110,7 +111,11 @@ erDiagram
     PHASES ||--o{ VOTES : oylamalar
     PLAYERS ||--o{ ACTIONS : yapar
     PLAYERS ||--o{ VOTES : "oy verir"
+    GAMES ||--o{ MESSAGES : sohbeti
+    USERS ||--o{ MESSAGES : yazar
 ```
+
+Güncel sütun notları (`database/schema.sql` ile uyumludur): `games.rematch_code` (oyun sonrası yeni lobi kodu) ve `messages` tablosu (`id`, `game_id`, `user_id`, `body` en çok 300 karakter, `created_at`) FR-20/FR-22 için eklendi.
 
 ### 3.1 3NF gerekçesi
 
